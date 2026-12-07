@@ -20,7 +20,18 @@
   const button=(text,cls,action)=>{
     const el=node('button',text,cls);el.type='button';el.addEventListener('click',action);return el;
   };
-  const key=()=>active.id+':'+lesson.id;
+  let inBook=false;
+  const themes={
+    java:['Jv','Objects & interfaces','#7a352d','#fcdfbd'],
+    python:['Py','Code in notebooks','#234b40','#edcf7a'],
+    c:['C','Memory & systems','#243c63','#cadcfa'],
+    cpp:['C++','Types & algorithms','#343368','#d7d3ff'],
+    html:['<>','The structure of the web','#913c2b','#f9d5b6'],
+    css:['{ }','Layouts & visual design','#663658','#f6cfea'],
+    javascript:['JS','An interactive web','#533e15','#ffde76'],
+    sql:['SQL','Think in tables','#1e5060','#bce8ef']
+  };
+
   const id=()=>window.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   function persist() {
     try { localStorage.setItem(studyModel.key,JSON.stringify(state)); }
@@ -41,47 +52,53 @@
     $('#plan-view').hidden=!plan;
     $('#learn-tab').setAttribute('aria-pressed',String(!plan));
     $('#plan-tab').setAttribute('aria-pressed',String(plan));
+    $('.hero').hidden=plan||inBook;
     if(plan) renderTasks();
   }
-  function selectTrack(track) {
-    active=track;lesson=track.lessons[0];mode='lesson';unitFilter='';
+  function address(hash) { if(window.location.hash!==hash)window.history.pushState(null,'',hash); }
+  function goTo(el,smooth=false) { if(!el)return;if(!el.hasAttribute('tabindex'))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView?.({behavior:smooth&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'smooth':'auto',block:'start'}); }
+  function showLibrary() { inBook=false;setView(false);address('#library');renderLearn();goTo($('#intro-title')); }
+  function selectTrack(track,resume=false) {
+    active=track;lesson=(resume&&track.lessons.find(l=>l.id===state.lastLesson))||track.lessons[0];mode='lesson';unitFilter='';inBook=true;
     $('#lesson-search').value='';
-    state.lastTrack=track.id;state.lastLesson=lesson.id;
-    persist();renderLearn();updateAddress();
+    if(resume) selectLesson(lesson,true);
+    else { address('#book/'+track.id);renderLearn();goTo($('#book-title')); }
   }
-  function selectLesson(value) {
-    lesson=value;mode='lesson';
-    state.lastTrack=active.id;state.lastLesson=value.id;
-    persist();renderLearn();updateAddress();
-    $('#reader').focus();
+  function selectLesson(value,rebuild=false) {
+    lesson=value;mode='lesson';state.lastTrack=active.id;state.lastLesson=value.id;
+    persist();address('#learn/'+active.id+'/'+value.id);
+    if(rebuild)renderLearn();else updateLessonList();
+    goTo(document.getElementById('lesson-'+value.id),!rebuild);
   }
   function updateButtons() {
     const list=$('#tracks');list.replaceChildren();
-    for(const track of tracks) {
+    for(const [i,track] of tracks.entries()) {
       const count=track.lessons.filter(l=>state.done.includes(track.id+':'+l.id)).length;
-      const tile=button(undefined,'alt track-tile',()=>selectTrack(track));
-      tile.setAttribute('aria-pressed',String(active.id===track.id));
-      tile.append(node('strong',track.title),node('small',count+' / '+track.lessons.length+' complete'));
+      const [symbol,subtitle,ink,accent]=themes[track.id];
+      const tile=button(undefined,'book-cover',()=>selectTrack(track));
+      tile.style.setProperty('--ink',ink);tile.style.setProperty('--accent',accent);
+      tile.append(node('span','VOL. '+String(i+1).padStart(2,'0'),'book-vol'),node('span',symbol,'book-symbol'),node('strong',track.title),node('span',subtitle,'book-subtitle'),node('small',count+' / '+track.lessons.length+' read'));
       list.append(tile);
     }
+    const saved=tracks.find(t=>t.id===state.lastTrack);
+    if(saved)list.after(mastResume(saved));else $('#resume')?.remove();
   }
-  function updateAddress() {
-    const target=mode==='project'?'final-project':lesson.id;
-    try { window.history.replaceState(null,'','#learn/'+encodeURIComponent(active.id)+'/'+encodeURIComponent(target)); } catch {}
+  function mastResume(saved) {
+    const previous=$('#resume');previous?.remove();
+    const row=node('div',undefined,'resume-row');row.id='resume';
+    row.append(button('Continue reading '+saved.title,'alt',()=>selectTrack(saved,true)));return row;
   }
   function openAddress() {
-    const pieces=window.location.hash.match(/^#learn\/([^/]+)\/([^/]+)$/);
-    if(!pieces) return;
-    try {
-      const track=tracks.find(t=>t.id===decodeURIComponent(pieces[1]));
-      if(!track) return;
-      const target=decodeURIComponent(pieces[2]);
-      const selected=track.lessons.find(l=>l.id===target);
-      if(!selected&&target!=='final-project') return;
-      active=track;lesson=selected||track.lessons[0];mode=selected?'lesson':'project';unitFilter='';
-      $('#lesson-search').value='';
-      setView(false);
-    } catch {}
+    const hash=window.location.hash;
+    const pieces=hash.match(/^#(?:book|learn)\/([^/]+)(?:\/([^/]+))?$/);
+    inBook=false;
+    if(!pieces)return null;
+    const track=tracks.find(t=>t.id===pieces[1]);
+    if(!track)return null;
+    const target=pieces[2], selected=track.lessons.find(l=>l.id===target);
+    active=track;lesson=selected||track.lessons[0];mode=target==='final-project'?'project':'lesson';unitFilter='';inBook=true;
+    $('#lesson-search').value='';setView(false);
+    return target==='final-project'?'final-project':selected?'lesson-'+selected.id:'book-title';
   }
   function updateUnitOptions() {
     const select=$('#unit-filter');
@@ -143,16 +160,27 @@
     const title=node('h2',text);title.id='reading-title';
     return [node('p',kicker,'eyebrow'),title];
   }
-  function renderLesson(reader) {
-    const lessonKey=key(),completed=state.done.includes(lessonKey);
-    reader.append(...readerTitle(lesson.title,active.title+' lesson'));
+  function resultBlock(content) {
+    const rows=content.trim().split('\n').map(row=>row.split('|'));
+    if(active.id!=='sql'||rows[0].length<2||!rows.every(row=>row.length===rows[0].length))return codeBlock(content,'output');
+    const scroller=node('div',undefined,'table-scroll'),table=node('table',undefined,'result-table'),head=node('thead'),labels=node('tr'),body=node('tbody');
+    rows[0].forEach((_,i)=>{const column=node('th','Column '+(i+1));column.scope='col';labels.append(column);});
+    head.append(labels);
+    rows.forEach(row=>{const tr=node('tr');row.forEach(value=>tr.append(node('td',value)));body.append(tr);});
+    table.append(head,body);scroller.append(table);return scroller;
+  }
+  function renderLesson(reader,lesson) {
+    const lessonKey=active.id+':'+lesson.id;
+    reader.append(node('p',active.title+' lesson','eyebrow'),node('h3',lesson.title,'lesson-title'));
     const tags=node('div',undefined,'lesson-tags');
     tags.append(node('span',lesson.unit,'pill'),node('span',lesson.level,'level'));
     reader.append(tags,node('p','Lesson '+(active.lessons.indexOf(lesson)+1)+' of '+active.lessons.length,'small lesson-index'));
     const actions=node('div',undefined,'actions');
-    const done=button(completed?'Mark as not done':'Mark lesson done','',()=>{
-      state.done=studyModel.toggle(state.done,lessonKey,!completed);persist();renderLearn();
-      $('#reader').focus();
+    const done=button(state.done.includes(lessonKey)?'Mark as not done':'Mark lesson done','',e=>{
+      const completed=state.done.includes(lessonKey);
+      state.done=studyModel.toggle(state.done,lessonKey,!completed);
+      state.lastTrack=active.id;state.lastLesson=lesson.id;persist();progress();updateLessonList();
+      e.currentTarget.textContent=completed?'Mark lesson done':'Mark as not done';
       say(completed?'Lesson set to not done.':'Lesson completed.');
     });
     const note=button('Add lesson to plan','alt',(e)=>{
@@ -164,7 +192,12 @@
     const objectives=node('ul',undefined,'lesson-points');
     for(const objective of lesson.objectives)objectives.append(node('li',objective));
     reader.append(block('What you will learn',objectives),block('Explanation',node('p',lesson.explanation,'lesson-prose')));
-    const sample=codeBlock(lesson.code);
+    if(active.id==='java'&&lesson.id==='interfaces') {
+      const diagram=node('div',undefined,'object-diagram');
+      diagram.append(node('strong','Interface'),node('span','← implemented by'),node('strong','Class'));
+      reader.append(block('How the pieces fit',diagram));
+    }
+    const sample=codeBlock(lesson.code,active.id==='python'?'notebook-cell':undefined);
     const exampleBlock=block('Code example',sample);
     const copy=button('Copy code','alt',async e=>{
       const btn=e.currentTarget;
@@ -175,20 +208,14 @@
     const walkthrough=node('ol',undefined,'lesson-points');
     for(const step of lesson.steps)walkthrough.append(node('li',step));
     reader.append(exampleBlock,block('Walk through the code',walkthrough),
-      block('Expected result',codeBlock(lesson.output,'output')),
+      block('Expected result',resultBlock(lesson.output)),
       block('Common mistake',node('p',lesson.pitfall),'pitfall'),
       block('Your turn',node('p',lesson.practice),'practice'));
     const answer=node('details',undefined,'answer');
     answer.append(node('summary','Show practice answer'),node('p',lesson.solution,'lesson-prose'));
     reader.append(answer);
-    const index=active.lessons.indexOf(lesson), buttons=node('nav',undefined,'lesson-pager actions');
-    buttons.setAttribute('aria-label','Lesson navigation');
-    if(index>0)buttons.append(button('Previous lesson','alt',()=>selectLesson(active.lessons[index-1])));
-    if(index<active.lessons.length-1)buttons.append(button('Next lesson','',()=>selectLesson(active.lessons[index+1])));
-    else buttons.append(button('View final project','',showProject));
-    reader.append(buttons);
   }
-  function showProject() {mode='project';renderLearn();updateAddress();$('#reader').focus();}
+  function showProject() { mode='project'; address('#learn/'+active.id+'/final-project'); goTo($('#final-project'),true); }
   function renderProject(reader) {
     const project=active.project;
     reader.append(...readerTitle(project.title,active.title+' final project'),node('p',project.brief));
@@ -210,12 +237,34 @@
   }
   function renderLearn() {
     if(!active||!lesson)return;
-    progress();updateButtons();updateUnitOptions();updateLessonList();
+    progress();
+    $('.hero').hidden=inBook;
+    $('.section-head').hidden=inBook;
+    $('#tracks').hidden=inBook;
+    $('.workspace').hidden=!inBook;
+    if(!inBook){updateButtons();return;}
+    $('#resume')?.remove();
+    updateUnitOptions();updateLessonList();
     $('#track-title').textContent=active.title;
-    $('#track-description').textContent=active.description;
-    $('#project-nav').setAttribute('aria-pressed',String(mode==='project'));
+    $('#track-description').textContent='';
     const reader=$('#reader');reader.replaceChildren();
-    if(mode==='project')renderProject(reader);else renderLesson(reader);
+    const mast=$('#book-mast'),[symbol,subtitle,ink,accent]=themes[active.id];
+    mast.style.setProperty('--ink',ink);mast.style.setProperty('--accent',accent);document.documentElement.style.setProperty('--reader-ink',ink);
+    const title=node('h1',active.title);title.id='book-title';title.tabIndex=-1;
+    const info=node('div');info.append(node('p','STUDY DESK TEXTBOOKS / '+subtitle,'eyebrow'),title,node('p',active.description));
+    mast.replaceChildren(button('← All books','back-book',showLibrary),info,node('span',symbol,'mast-glyph'));
+    const units=new Map();
+    for(const l of active.lessons){if(!units.has(l.unit))units.set(l.unit,[]);units.get(l.unit).push(l);}
+    let chapter=0;
+    for(const [title,lessons] of units) {
+      const unit=node('section',undefined,'chapter');
+      const header=node('header',undefined,'chapter-head');
+      header.append(node('p','CHAPTER '+String(++chapter).padStart(2,'0'),'eyebrow'),node('h2',title));
+      unit.append(header);
+      for(const l of lessons){const entry=node('article',undefined,'textbook-lesson');entry.id='lesson-'+l.id;entry.tabIndex=-1;renderLesson(entry,l);unit.append(entry);}
+      reader.append(unit);
+    }
+    const project=node('section',undefined,'chapter book-project');project.id='final-project';project.tabIndex=-1;renderProject(project);reader.append(project);
   }
   function resetTaskForm() {
     editingTask=null;$('#task-form').reset();$('#task-submit').textContent='Add task';
@@ -252,12 +301,27 @@
       actions.append(edit,del);card.append(left,actions);list.append(card);
     }
   }
-  $('#learn-tab').addEventListener('click',()=>{setView(false);renderLearn();});
+  $('#learn-tab').addEventListener('click',showLibrary);
   $('#plan-tab').addEventListener('click',()=>setView(true));
   $('#lesson-search').addEventListener('input',updateLessonList);
   $('#unit-filter').addEventListener('change',e=>{unitFilter=e.currentTarget.value;updateLessonList();});
   $('#project-nav').addEventListener('click',showProject);
-  window.addEventListener('hashchange',()=>{openAddress();renderLearn();});
+  function navigate(){const target=openAddress();setView(false);renderLearn();if(target)goTo(document.getElementById(target));}
+  window.addEventListener('hashchange',navigate);
+  let bookmarkTimer;
+  window.addEventListener('scroll',()=>{
+    if(!inBook||$('#learn-view').hidden)return;
+    clearTimeout(bookmarkTimer);
+    const trackAtScroll=active.id;
+    bookmarkTimer=setTimeout(()=>{
+      if(!inBook||$('#learn-view').hidden||active.id!==trackAtScroll)return;
+      const entries=[...document.querySelectorAll('.textbook-lesson')];
+      const visible=entries.find(el=>{const rect=el.getBoundingClientRect();return rect.top<=150&&rect.bottom>150;});
+      if(visible&&(state.lastTrack!==active.id||state.lastLesson!==visible.id.slice(7))){
+        state.lastTrack=active.id;state.lastLesson=visible.id.slice(7);persist();
+      }
+    },200);
+  },{passive:true});
   $('#task-form').addEventListener('submit',e=>{
     e.preventDefault();
     const input={title:$('#task-title').value,note:$('#task-note').value};
@@ -270,6 +334,6 @@
     taskFilter=b.dataset.filter;$('#task-filters').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
     renderTasks();
   }));
-  if(active){openAddress();renderLearn();renderTasks();}
+  if(active){navigate();renderTasks();}
   else{ $('#reader').textContent='No study tracks loaded. Open the standalone version or keep all project files together.'; }
 })();

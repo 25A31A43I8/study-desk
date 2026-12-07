@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Study Desk: learn programming, practice lessons, and track your own study plan in this browser.">
-  <title>Study Desk · Learn, practice, finish</title>
+  <title>Study Desk · The Coding Library</title>
   <link rel="stylesheet" href="styles.css">
   <script>window.STUDY_TRACKS = [];</script>
   <script src="tracks/c-cpp.js" defer></script>
@@ -18,16 +18,16 @@
   <a class="skip" href="#main">Skip to study content</a>
   <header class="mast">
     <div class="wrap mast-row">
-      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">S</span>Study Desk</a>
-      <nav class="tabs" aria-label="View"><button id="learn-tab" type="button" class="tab" aria-pressed="true">Learn</button><button id="plan-tab" type="button" class="tab" aria-pressed="false">My plan <span id="plan-count" aria-hidden="true">0</span></button></nav>
+      <a class="brand" href="#library"><span class="brand-mark" aria-hidden="true">S</span>Study Desk</a>
+      <nav class="tabs" aria-label="View"><button id="learn-tab" type="button" class="tab" aria-pressed="true">Library</button><button id="plan-tab" type="button" class="tab" aria-pressed="false">My plan <span id="plan-count" aria-hidden="true">0</span></button></nav>
     </div>
   </header>
   <main class="wrap" id="main">
     <section class="hero" aria-labelledby="intro-title">
       <div>
-        <p class="eyebrow">PROJECT 03 · STUDY PLANNER</p>
-        <h1 id="intro-title">Make time to learn.</h1>
-        <p class="intro">Pick a language, try a short lesson, and put your next step on your own study plan.</p>
+        <p class="eyebrow">THE CODING LIBRARY · 08 VOLUMES</p>
+        <h1 id="intro-title">Open a book.<br>Write some code.</h1>
+        <p class="intro">Eight coding textbooks, from your first example to a project of your own. Pick a book and read at your own pace.</p>
       </div>
       <aside class="progress-box" aria-labelledby="progress-title">
         <p class="eyebrow" id="progress-title">LESSON PROGRESS</p>
@@ -38,11 +38,11 @@
     </section>
     <p id="toast" class="sr-only" role="status" aria-live="polite"></p>
     <section id="learn-view" aria-label="Learning tracks">
-      <div class="section-head"><div><p class="eyebrow">CURRICULUM</p><h2>Choose a track</h2></div><span class="pill" id="curriculum-count"></span></div>
+      <div class="section-head"><div><p class="eyebrow">THE BOOKSHELF</p><h2>Find your next book</h2></div><span class="pill" id="curriculum-count"></span></div>
       <div id="tracks" class="track-list"></div>
-      <div class="workspace">
+      <div class="workspace" hidden><div class="book-mast" id="book-mast"></div>
         <aside class="surface lesson-nav" aria-label="Lessons in this track">
-          <p class="eyebrow">CURRENT TRACK</p>
+          <p class="eyebrow">TABLE OF CONTENTS</p>
           <h2 id="track-title"></h2><p id="track-description" class="muted"></p>
           <label for="lesson-search" class="sr-only">Search lessons in this track</label>
           <input id="lesson-search" type="search" autocomplete="off" placeholder="Search lesson, unit, or level…">
@@ -51,7 +51,7 @@
           <div id="lesson-list"></div>
           <button type="button" id="project-nav" class="alt project-nav">View final project</button>
         </aside>
-        <article class="surface reader" id="reader" aria-labelledby="reading-title" tabindex="-1"></article>
+        <article class="surface reader" id="reader" aria-label="Textbook chapters" tabindex="-1"></article>
       </div>
     </section>
     <section id="plan-view" hidden aria-labelledby="plan-title" class="surface plan">

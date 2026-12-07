@@ -91,3 +91,45 @@ footer{padding:1.45rem 0 2.2rem;font-size:.82rem;color:var(--muted)}
 .answer summary{font-weight:800;cursor:pointer}
 .answer p{margin-top:.38rem}
 .lesson-pager{margin-top:1.2rem;padding-top:.75rem;border-top:1px solid var(--line)}
+
+/* The Coding Library: this layer changes the reading experience, not the curriculum. */
+[hidden]{display:none!important}
+body{background:#f6efe5;color:#302334}
+.hero{background:#f1e3d7;border:1px solid #e1d1c7;border-radius:1.4rem;padding:clamp(1.3rem,5vw,3.5rem);margin-top:1.5rem}
+.hero h1,#book-title,.chapter h2,.lesson-title{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.036em}
+.hero h1{font-size:clamp(2.8rem,7vw,5.4rem);line-height:.96;margin:.2em 0}
+.track-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15rem;padding-bottom:1rem}
+.book-cover{text-align:left;display:flex;flex-direction:column;min-width:0;align-items:flex-start!important;justify-content:flex-start!important;min-height:15rem;padding:1.05rem 1rem!important;background:var(--ink)!important;color:#fff!important;border:1px solid #34273d!important;border-left:7px solid #ffffff35!important;border-radius:7px 15px 15px 7px;box-shadow:4px 5px 0 #d7cbbb,6px 7px 0 #e9e0d3;transition:transform .2s ease}
+.book-cover:hover{transform:translateY(-4px)}
+.book-vol{font-size:.66rem;letter-spacing:.2em;color:var(--accent)}
+.book-symbol{font:italic 2.6rem/1.05 Georgia,serif;color:var(--accent);margin:.8rem 0 .55rem}
+.book-cover strong{font:700 clamp(1.2rem,2.6vw,1.7rem)/1 Georgia,serif}
+.book-subtitle{font-size:.82rem;margin:.38rem 0 .7rem}
+.book-cover small{margin-top:auto;color:var(--accent)}
+.resume-row{margin:1rem 0 2rem}
+.workspace{grid-template-columns:minmax(13rem,1fr) minmax(0,3.1fr);align-items:start;gap:1.25rem}
+.book-mast{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;position:relative;overflow:hidden;padding:clamp(1.2rem,5vw,3.1rem);background:var(--ink);color:white;border-radius:1rem;border-left:8px solid #ffffff35}
+.book-mast>div{grid-column:1;max-width:42rem}
+.book-mast .eyebrow{color:var(--accent)}
+#book-title{font-size:clamp(2.65rem,8vw,5rem);margin:.18em 0}
+.back-book{grid-column:1/-1;justify-self:start;background:transparent!important;border:1px solid #ffffff70;color:white!important;margin-bottom:.75rem}
+.mast-glyph{font:italic clamp(2rem,13vw,7rem)/1 Georgia,serif;color:var(--accent);padding-left:.65rem}
+.lesson-nav{position:sticky;top:5rem;max-height:calc(100vh - 6rem);overflow:auto;min-width:0}
+#reader{min-width:0;background:#fffcf5;padding:clamp(.9rem,3vw,2.5rem);border-color:#dfd0bc;box-shadow:0 6px 0 #ede1d1}
+.chapter{padding-bottom:2.5rem}
+.chapter-head{padding:.9rem 0 1rem;border-block:2px solid var(--reader-ink);color:var(--reader-ink)}
+.chapter h2{font-size:clamp(1.55rem,4vw,2.4rem);margin:.25rem 0}
+.textbook-lesson{padding:1.5rem 0;border-bottom:1px solid #dfd0bc;scroll-margin-top:5rem}
+.lesson-title{font-size:clamp(1.4rem,3vw,2.05rem);margin:.16rem 0 .75rem;color:var(--reader-ink)}
+.book-project,#book-title{scroll-margin-top:5rem}
+.book-project{padding-top:1.2rem}
+@media(max-width:750px){.track-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.book-cover{min-height:12.5rem}.workspace{grid-template-columns:minmax(0,1fr)}.lesson-nav{position:static;max-height:17rem}.mast-glyph{font-size:clamp(2rem,11vw,4rem)}}
+@media(prefers-reduced-motion:reduce){.book-cover{transition:none}.book-cover:hover{transform:none}}
+.workspace{margin-top:1.5rem}
+.notebook-cell{border-left:5px solid #798c51!important}
+.table-scroll{overflow:auto}
+.result-table{border-collapse:collapse;width:100%;text-align:left;font:0.92rem ui-monospace,monospace}
+.result-table :is(td,th){padding:.55rem .7rem;border:1px solid #ddd0be}
+.result-table th{background:#deece8;color:#163c34}
+.object-diagram{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.object-diagram strong{border:1px solid #d0ad9c;background:#f6ebe2;padding:.45rem .65rem;border-radius:.4rem}
