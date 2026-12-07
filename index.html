@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Study Desk: learn programming, practice lessons, and track your own study plan in this browser.">
+  <title>Study Desk · Learn, practice, finish</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>window.STUDY_TRACKS = [];</script>
+  <script src="tracks/c-cpp.js" defer></script>
+  <script src="tracks/java-python.js" defer></script>
+  <script src="tracks/web.js" defer></script>
+  <script src="tracks/js-sql.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to study content</a>
+  <header class="mast">
+    <div class="wrap mast-row">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">S</span>Study Desk</a>
+      <nav class="tabs" aria-label="View"><button id="learn-tab" type="button" class="tab" aria-pressed="true">Learn</button><button id="plan-tab" type="button" class="tab" aria-pressed="false">My plan <span id="plan-count" aria-hidden="true">0</span></button></nav>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="hero" aria-labelledby="intro-title">
+      <div>
+        <p class="eyebrow">PROJECT 03 · STUDY PLANNER</p>
+        <h1 id="intro-title">Make time to learn.</h1>
+        <p class="intro">Pick a language, try a short lesson, and put your next step on your own study plan.</p>
+      </div>
+      <aside class="progress-box" aria-labelledby="progress-title">
+        <p class="eyebrow" id="progress-title">LESSON PROGRESS</p>
+        <p id="progress-figure">0 / 0</p>
+        <progress id="progress" value="0" max="1" aria-label="Completed lessons"></progress>
+        <p id="storage-status" class="small">Saved in this browser.</p>
+      </aside>
+    </section>
+    <p id="toast" class="sr-only" role="status" aria-live="polite"></p>
+    <section id="learn-view" aria-label="Learning tracks">
+      <div class="section-head"><div><p class="eyebrow">CURRICULUM</p><h2>Choose a track</h2></div><span class="pill" id="curriculum-count"></span></div>
+      <div id="tracks" class="track-list"></div>
+      <div class="workspace">
+        <aside class="surface lesson-nav" aria-label="Lessons in this track">
+          <p class="eyebrow">CURRENT TRACK</p>
+          <h2 id="track-title"></h2><p id="track-description" class="muted"></p>
+          <label for="lesson-search" class="sr-only">Search lessons in this track</label>
+          <input id="lesson-search" type="search" autocomplete="off" placeholder="Search lesson, unit, or level…">
+          <label for="unit-filter" class="unit-label">Filter by unit</label>
+          <select id="unit-filter"><option value="">All units</option></select>
+          <div id="lesson-list"></div>
+          <button type="button" id="project-nav" class="alt project-nav">View final project</button>
+        </aside>
+        <article class="surface reader" id="reader" aria-labelledby="reading-title" tabindex="-1"></article>
+      </div>
+    </section>
+    <section id="plan-view" hidden aria-labelledby="plan-title" class="surface plan">
+      <div class="section-head"><div><p class="eyebrow">YOUR WORKSPACE</p><h2 id="plan-title">My study plan</h2></div><span class="pill" id="task-progress">0 pending</span></div>
+      <form id="task-form">
+        <label for="task-title">Study task</label>
+        <div class="input-row"><input id="task-title" name="task-title" required maxlength="120" placeholder="e.g. Revise Java interfaces"><button id="task-submit">Add task</button></div>
+        <label for="task-note">Notes <span class="muted">(optional)</span></label>
+        <textarea id="task-note" name="task-note" maxlength="1000" rows="2" placeholder="What will you try?"></textarea>
+      </form>
+      <div class="filters" id="task-filters" aria-label="Filter study tasks">
+        <button type="button" class="alt" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="alt" data-filter="pending" aria-pressed="false">Pending</button>
+        <button type="button" class="alt" data-filter="done" aria-pressed="false">Done</button>
+      </div>
+      <ul id="task-list"></ul>
+    </section>
+    <footer>Study Desk · Lessons and example outputs are built in. Run examples separately in the appropriate language tool.</footer>
+  </main>
+</body>
+</html>
